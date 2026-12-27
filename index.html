@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="nl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07070b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Glimlach CRM" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+  <title>Glimlach Detailing — CRM, RDW &amp; Prijslijst 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#07070b',
+              card: '#101017',
+              cardHover: '#161620',
+              border: '#252534',
+              accent: '#7c3aed',
+              accentLight: '#8b5cf6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      background-color: #07070b;
+      color: #f4f4f6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #07070b; }
+    ::-webkit-scrollbar-thumb { background: #252534; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
+
+    .nl-plate {
+      display: inline-flex;
+      align-items: stretch;
+      background: #F5C518;
+      color: #111111;
+      border-radius: 6px;
+      border: 1.5px solid #111111;
+      overflow: hidden;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+      user-select: all;
+    }
+    .nl-plate-eu {
+      background: #003399;
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 2px 4px;
+      line-height: 1;
+      font-family: 'Inter', sans-serif;
+    }
+    .nl-plate-text {
+      padding: 3px 9px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .sig-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      background: #07070b;
+      border-radius: 12px;
+      border: 1.5px dashed #3b3b4f;
+      width: 100%;
+      height: 150px;
+      display: block;
+    }
+    .sig-canvas.signed {
+      border-style: solid;
+      border-color: #8b5cf6;
+    }
+
+    .ba-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #07070b;
+      user-select: none;
+      touch-action: none;
+      border: 1px solid #252534;
+    }
+    .ba-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .ba-after-wrapper {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .ba-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #8b5cf6;
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.9);
+      cursor: ew-resize;
+      z-index: 10;
+      transform: translateX(-50%);
+    }
+    .ba-handle-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background: #101017;
+      border: 2px solid #8b5cf6;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-backdrop {
+      background: rgba(5, 5, 10, 0.9);
+      backdrop-filter: blur(8px);
+    }
+
+    .field-missing { border-color: #ef4444 !important; box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35); }
+    .tab-missing { border-color: rgba(239, 68, 68, 0.75) !important; color: #fca5a5 !important; box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.25); }
+    .slot-missing { border-color: rgba(239, 68, 68, 0.75) !important; background-color: rgba(127, 29, 29, 0.14) !important; }
+    .sig-missing { border-color: rgba(239, 68, 68, 0.8) !important; box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35); }
+
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #07070b !important; color: #f4f4f6 !important; }
+      header, main, footer, #toast, #lightbox-modal, #install-modal, .no-print { display: none !important; }
+      #dossier-modal { position: static !important; display: block !important; background: #07070b !important; padding: 0 !important; overflow: visible !important; }
+      #dossier-modal-card { max-width: 100% !important; max-height: none !important; overflow: visible !important; border: 1px solid #252534 !important; box-shadow: none !important; background: #101017 !important; color: #f4f4f6 !important; }
+      .print-section { display: block !important; page-break-inside: avoid; margin-bottom: 14px !important; border-color: #252534 !important; background: #07070b !important; color: #f4f4f6 !important; }
+      input, select, textarea { border: 1px solid #252534 !important; background: #101017 !important; color: #f4f4f6 !important; }
+      .sig-canvas { border: 1px solid #7c3aed !important; background: #07070b !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <div id="toast" class="fixed bottom-5 right-5 z-[120] hidden transition-all duration-300 translate-y-4 opacity-0 no-print">
+    <div class="bg-[#171720] border border-studio-accentLight/60 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+      <span class="w-2.5 h-2.5 rounded-full bg-studio-accentLight shrink-0"></span>
+      <span id="toast-msg" class="text-sm font-medium">Opgeslagen</span>
+    </div>
+  </div>
+
+  <header class="sticky top-0 z-40 bg-[#09090d]/92 backdrop-blur-md border-b border-studio-border no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-studio-accent to-purple-950 flex items-center justify-center shadow-lg shadow-purple-900/30 border border-purple-500/30 shrink-0">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <circle cx="12" cy="6.5" r="1.4" fill="#9d6bff" stroke="none" />
+            <path d="M12 10.5v4" />
+            <path d="M5.5 15.5c2.2 3.2 10.8 3.2 13 0" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">
+            GLIMLACH <span class="text-studio-accentLight">DETAILING</span>
+          </h1>
+          <p class="text-[11px] text-zinc-400 mt-0.5 font-medium tracking-wide">
+            PRIJSLIJST 2027 &bull; RDW-KOPPELING &amp; DIGITAAL INNAMEDOSSIER
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openInstallModal()" title="Zet op beginscherm" class="inline-flex items-center gap-1.5 bg-studio-card hover:bg-studio-cardHover border border-studio-accent/50 text-studio-accentLight font-semibold text-xs sm:text-sm px-3 py-2.5 rounded-xl transition-colors">
+          <span class="hidden md:inline">Zet op beginscherm</span>
+          <span class="md:hidden">App</span>
+        </button>
+
+        <label class="cursor-pointer inline-flex items-center gap-1.5 bg-studio-card hover:bg-studio-cardHover border border-studio-border text-zinc-200 font-semibold text-xs sm:text-sm px-3 py-2.5 rounded-xl transition-colors">
+          <span class="hidden md:inline">Import JSON</span>
+          <span class="md:hidden">Import</span>
+          <input type="file" accept="application/json" class="hidden" onchange="importJsonBackup(event)" />
+        </label>
+
+        <button type="button" onclick="exportJsonBackup()" title="Export JSON Back-up" class="inline-flex items-center gap-1.5 bg-studio-card hover:bg-studio-cardHover border border-studio-border text-zinc-200 font-semibold text-xs sm:text-sm px-3 py-2.5 rounded-xl transition-colors">
+          <span class="hidden md:inline">Export JSON</span>
+          <span class="md:hidden">Export</span>
+        </button>
+
+        <button type="button" onclick="openNewIntake()" class="inline-flex items-center gap-2 bg-studio-accent hover:bg-studio-accentLight text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-purple-600/25 active:scale-95">
+          <span class="hidden sm:inline">Nieuwe Inname</span>
+          <span class="sm:hidden">Nieuw</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 no-print">
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Totaal Dossiers</p>
+        <p id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</p>
+      </div>
+      <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">In Behandeling</p>
+        <p id="kpi-progress" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</p>
+      </div>
+      <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Klaar voor Afhalen</p>
+        <p id="kpi-ready" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</p>
+      </div>
+      <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Vandaag Binnen</p>
+        <p id="kpi-today" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</p>
+      </div>
+    </section>
+
+    <section class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
+      <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
+        <input id="search-input" type="text" oninput="renderGrid()" placeholder="Zoek op klantnummer (GD-001), naam, telefoon, kenteken of merk..." class="flex-1 bg-[#09090d] border border-studio-border focus:border-studio-accent text-white placeholder-zinc-500 rounded-xl px-4 py-2.5 text-sm outline-none transition-colors" />
+        <select id="status-filter" onchange="renderGrid()" class="bg-[#09090d] border border-studio-border focus:border-studio-accent text-sm text-zinc-200 rounded-xl px-3.5 py-2.5 outline-none">
+          <option value="Alle">Status: Alle</option>
+          <option value="Ingepland">Ingepland</option>
+          <option value="Inname compleet">Inname compleet</option>
+          <option value="In behandeling">In behandeling</option>
+          <option value="Klaar">Klaar</option>
+          <option value="Afgeleverd">Afgeleverd</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-class="Alle" onclick="setClassFilter('Alle')" class="class-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-studio-accent text-white border border-studio-accent transition-all">Alle</button>
+        <button type="button" data-class="A" onclick="setClassFilter('A')" class="class-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#09090d] text-zinc-300 border border-studio-border hover:border-studio-accent/50 transition-all">Categorie A</button>
+        <button type="button" data-class="B" onclick="setClassFilter('B')" class="class-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#09090d] text-zinc-300 border border-studio-border hover:border-studio-accent/50 transition-all">Categorie B</button>
+        <button type="button" data-class="C" onclick="setClassFilter('C')" class="class-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#09090d] text-zinc-300 border border-studio-border hover:border-studio-accent/50 transition-all">Categorie C</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">
+          Innamedossiers (<span id="visible-count">0</span>)
+        </h2>
+        <span class="text-xs text-zinc-500">Tik op een dossier om te openen</span>
+      </div>
+      <div id="dossiers-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+      <div id="empty-state" class="hidden bg-studio-card border border-dashed border-studio-border rounded-2xl p-12 text-center">
+        <h3 class="text-white font-semibold text-base">Geen dossiers gevonden</h3>
+        <p class="text-zinc-400 text-sm mt-1">Pas de filters aan of maak een nieuwe inname aan.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-studio-border py-5 text-center text-xs text-zinc-500 no-print">
+    Glimlach Detailing &copy; 2027 &mdash; RDW Open Data koppeling, Prijslijst 2027 &amp; lokale opslag met JSON back-up.
+  </footer>
+
+  <!-- DOSSIER MODAL -->
+  <div id="dossier-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div id="dossier-modal-card" class="bg-studio-card border border-studio-border rounded-2xl w-full max-w-6xl max-h-[95vh] overflow-y-auto shadow-2xl my-auto">
+      <div class="sticky top-0 z-30 bg-studio-card/95 backdrop-blur border-b border-studio-border px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="modal-id-badge" class="font-mono text-xs font-bold bg-studio-accent/20 text-studio-accentLight border border-studio-accent/40 px-2.5 py-1 rounded-lg shrink-0">GD-001</span>
+          <h2 id="modal-title" class="text-base sm:text-lg font-bold text-white truncate">Digitaal Innamedossier</h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="copyDossierSummary()" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-studio-accent/20 hover:bg-studio-accent/35 border border-studio-accent/50 text-white px-3 py-2 rounded-xl transition-colors">
+            <span class="hidden sm:inline">Kopieer samenvatting</span>
+            <span class="sm:hidden">Kopieer</span>
+          </button>
+          <button type="button" onclick="window.print()" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold bg-white/10 hover:bg-white/15 text-white px-3 py-2 rounded-xl transition-colors">
+            Printen / PDF
+          </button>
+          <button type="button" onclick="closeDossierModal()" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 transition-colors">&times;</button>
+        </div>
+      </div>
+
+      <div class="hidden print:flex items-center justify-between border-b-2 border-purple-500 pb-3 mb-4 px-6 pt-4">
+        <div>
+          <h1 class="text-xl font-extrabold text-white">GLIMLACH DETAILING — INNAME &amp; OPLEVERRAPPORT (PRIJSLIJST 2027)</h1>
+          <p class="text-xs text-zinc-400">Digitaal Voertuigdossier &amp; Specificatie</p>
+        </div>
+        <p id="print-id" class="font-mono font-bold text-lg text-purple-400">GD-001</p>
+      </div>
+
+      <form id="dossier-form" onsubmit="saveDossier(event)" class="p-4 sm:p-6 space-y-6">
+        <div class="flex flex-wrap gap-2 border-b border-studio-border pb-3 no-print">
+          <button type="button" onclick="switchTab('tab-info')" data-tab="tab-info" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-studio-accent text-white transition-all">1. RDW, Gegevens &amp; Checklist</button>
+          <button type="button" onclick="switchTab('tab-photos')" data-tab="tab-photos" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#09090d] text-zinc-300 border border-studio-border hover:border-studio-accent/50 transition-all">2. Foto's (4 Ext / 4 Int / KM)</button>
+          <button type="button" onclick="switchTab('tab-pricing')" data-tab="tab-pricing" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#09090d] text-zinc-300 border border-studio-border hover:border-studio-accent/50 transition-all">3. Prijslijst 2027 &amp; Pakketten</button>
+          <button type="button" onclick="switchTab('tab-ba')" data-tab="tab-ba" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#09090d] text-zinc-300 border border-studio-border hover:border-studio-accent/50 transition-all">4. Before / After Slider</button>
+          <button type="button" onclick="switchTab('tab-sign')" data-tab="tab-sign" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#09090d] text-zinc-300 border border-studio-border hover:border-studio-accent/50 transition-all">5. Handtekeningen</button>
+        </div>
+
+        <!-- TAB 1 -->
+        <div id="tab-info" class="tab-panel print-section space-y-5">
+          <div class="bg-[#09090d] border border-studio-accent/40 rounded-2xl p-4 space-y-3 no-print">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-studio-accentLight">RDW Kenteken Opzoeken (Open Data)</h3>
+                <p class="text-xs text-zinc-400">Vul een Nederlands kenteken in en klik op RDW Ophalen.</p>
+              </div>
+              <span id="rdw-status" class="text-xs font-mono text-zinc-400">Klaar</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="f-plate" type="text" required oninput="formatPlateInput(this); runCompletionGuard();" placeholder="Bijv. K-482-NP of AB-123-C" class="flex-1 bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-4 py-2.5 text-base font-mono font-bold uppercase text-white outline-none" />
+              <button type="button" id="btn-rdw-lookup" onclick="lookupRDW()" class="inline-flex items-center justify-center gap-2 bg-studio-accent hover:bg-studio-accentLight text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition-all shrink-0">RDW Ophalen</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-[#09090d] border border-studio-border rounded-2xl p-4 space-y-3 print-section">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-studio-accentLight">Klantgegevens &amp; Planning</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Klantnummer</label>
+                  <input id="f-id" type="text" readonly class="w-full bg-studio-card border border-studio-border rounded-xl px-3 py-2 text-sm font-mono font-bold text-studio-accentLight outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Status</label>
+                  <select id="f-status" onchange="runCompletionGuard()" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-sm text-white outline-none">
+                    <option value="Ingepland">Ingepland</option>
+                    <option value="Inname compleet">Inname compleet</option>
+                    <option value="In behandeling">In behandeling</option>
+                    <option value="Klaar">Klaar</option>
+                    <option value="Afgeleverd">Afgeleverd</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Naam klant *</label>
+                <input id="f-name" type="text" required oninput="runCompletionGuard()" placeholder="Bijv. Daan van der Berg" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-sm text-white outline-none" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Telefoonnummer *</label>
+                  <input id="f-phone" type="tel" required oninput="runCompletionGuard()" placeholder="06 12345678" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-sm text-white outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-zinc-400 mb-1">E-mailadres</label>
+                  <input id="f-email" type="email" placeholder="klant@voorbeeld.nl" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-sm text-white outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Datum &amp; tijd in *</label>
+                  <input id="f-date-in" type="datetime-local" required onchange="runCompletionGuard()" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-xs text-white outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Datum &amp; tijd uit (gepland)</label>
+                  <input id="f-date-out" type="datetime-local" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-xs text-white outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-[#09090d] border border-studio-border rounded-2xl p-4 space-y-3 print-section">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-studio-accentLight">Voertuiggegevens</h3>
+                <span id="rdw-cat-hint" class="text-[10px] font-semibold text-zinc-400"></span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Merk *</label>
+                  <input id="f-make" type="text" required oninput="updateCarSummary(); runCompletionGuard();" placeholder="Bijv. AUDI" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-sm text-white outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Model / Uitvoering *</label>
+                  <input id="f-model" type="text" required oninput="updateCarSummary(); runCompletionGuard();" placeholder="Bijv. A1 Sportback" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-sm text-white outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Kleur</label>
+                  <input id="f-color" type="text" placeholder="Blauw" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-sm text-white outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Brandstof</label>
+                  <input id="f-fuel-type" type="text" placeholder="Benzine" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-sm text-white outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Bouwjaar</label>
+                  <input id="f-year" type="text" placeholder="2021" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-sm font-mono text-white outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Prijslijst Categorie *</label>
+                  <select id="f-class" onchange="recalculatePrices(); runCompletionGuard();" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-sm font-semibold text-white outline-none">
+                    <option value="A">Categorie A (Hatchback / Sedan)</option>
+                    <option value="B">Categorie B (SUV / Grote auto)</option>
+                    <option value="C">Categorie C (Sport / RS / AMG / M / Porsche)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Kilometerstand (km) *</label>
+                  <input id="f-mileage-top" type="number" oninput="syncMileage(this.value); runCompletionGuard();" placeholder="45200" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-sm font-mono text-white outline-none" />
+                </div>
+              </div>
+              <input id="f-car" type="hidden" />
+            </div>
+          </div>
+
+          <div class="bg-[#09090d] border border-studio-border rounded-2xl p-4 space-y-4 print-section">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Inname Checklist &amp; Sleutels</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Aantal sleutels ontvangen</label>
+                <select id="f-keys" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-sm text-white outline-none">
+                  <option value="0">0 sleutels</option>
+                  <option value="1">1 sleutel</option>
+                  <option value="2">2 sleutels</option>
+                  <option value="3">3 sleutels</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex items-center justify-between text-[11px] font-semibold text-zinc-400 mb-1">
+                  <span>Tank- / accuniveau</span>
+                  <span id="fuel-label" class="text-studio-accentLight font-mono">50%</span>
+                </div>
+                <input id="f-fuel" type="range" min="0" max="100" step="5" value="50" oninput="document.getElementById('fuel-label').textContent = this.value + '%'" class="w-full accent-purple-500 cursor-pointer" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Waardevolle spullen verwijderd?</label>
+                <select id="f-valuables" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-sm text-white outline-none">
+                  <option value="Ja">Ja, verwijderd door klant</option>
+                  <option value="Nee">Nee, nog aanwezig in auto</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Bestaande schade / Opmerkingen bij inname</label>
+              <textarea id="f-damage-notes" rows="2" placeholder="Noteer steenslag, krasjes, velgschade of deukjes..." class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2 text-sm text-white outline-none resize-none"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2 -->
+        <div id="tab-photos" class="tab-panel hidden print-section space-y-6">
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-white">Exterieur Inspectiefoto's (4 vaste vakken)</h3>
+            <div id="grid-ext-photos" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </div>
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-white">Interieur Inspectiefoto's (4 vaste vakken)</h3>
+            <div id="grid-int-photos" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </div>
+          <div class="bg-[#09090d] border border-studio-border rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-white">Kilometerstand / Dashboard Teller</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+              <div id="slot-odometer-container"></div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Afgelezen Kilometerstand (km)</label>
+                <input id="f-mileage-photo" type="number" oninput="syncMileage(this.value); runCompletionGuard();" placeholder="Bijv. 45200" class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-4 py-3 text-lg font-mono font-bold text-white outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3 -->
+        <div id="tab-pricing" class="tab-panel hidden print-section space-y-5">
+          <div class="bg-[#09090d] border border-studio-border rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">Prijslijst 2027 — Automatische Berekening</h3>
+              <p class="text-xs text-zinc-400">Wisselen van Categorie A, B of C herberekent direct alle behandelingen.</p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <button type="button" onclick="setModalCategory('A')" data-cat-btn="A" class="cat-switch-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition-all">Cat. A</button>
+              <button type="button" onclick="setModalCategory('B')" data-cat-btn="B" class="cat-switch-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition-all">Cat. B</button>
+              <button type="button" onclick="setModalCategory('C')" data-cat-btn="C" class="cat-switch-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition-all">Cat. C</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+            <div id="pricelist-matrix" class="xl:col-span-2 space-y-4"></div>
+            <div id="pricing-summary-card" class="bg-[#09090d] border border-studio-accent/50 rounded-2xl p-4 space-y-4 sticky top-20">
+              <div class="flex items-center justify-between border-b border-studio-border pb-2.5">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-studio-accentLight">Prijsoverzicht</h4>
+                <span id="calc-cat-badge" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-studio-accent/20 text-studio-accentLight">Categorie A</span>
+              </div>
+              <div id="calc-items" class="space-y-1.5 text-xs text-zinc-300 max-h-60 overflow-y-auto pr-1"></div>
+              <div class="border-t border-studio-border pt-3 space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="text-zinc-400">Subtotaal</span>
+                  <span id="calc-subtotal" class="font-mono font-bold text-white">€0</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 no-print">
+                  <label for="f-discount" class="text-zinc-400">Korting (€)</label>
+                  <input id="f-discount" type="number" step="1" value="0" oninput="recalculatePrices()" class="w-24 bg-studio-card border border-studio-border rounded-lg px-2.5 py-1 text-right font-mono text-white outline-none" />
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-zinc-400">BTW (21% indicatief)</span>
+                  <span id="calc-vat" class="font-mono text-zinc-300">€0,00</span>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-studio-border text-sm">
+                  <span class="font-bold text-white">Totaal</span>
+                  <span id="calc-total" class="font-mono font-extrabold text-xl text-studio-accentLight">€0</span>
+                </div>
+              </div>
+              <input id="f-price" type="hidden" />
+            </div>
+          </div>
+
+          <div class="bg-[#09090d] border border-studio-border rounded-2xl p-4 space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400">Werkzaamheden Logboek</label>
+            <textarea id="f-work-log" rows="3" placeholder="Noteer specifieke afspraken, lakstaat of bijzonderheden..." class="w-full bg-studio-card border border-studio-border focus:border-studio-accent rounded-xl px-3 py-2.5 text-sm text-white outline-none resize-none"></textarea>
+          </div>
+        </div>
+
+        <!-- TAB 4 -->
+        <div id="tab-ba" class="tab-panel hidden print-section space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white">Before / After Vergelijking</h3>
+              <p class="text-xs text-zinc-400">Sleep de paarse balk om voor en na te vergelijken.</p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <label class="cursor-pointer text-xs font-semibold px-3 py-2 rounded-xl bg-[#09090d] border border-studio-border hover:border-studio-accent text-zinc-200 transition-colors">
+                Upload Voor-foto
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleSpecialPhotoUpload(event, 'before')" />
+              </label>
+              <label class="cursor-pointer text-xs font-semibold px-3 py-2 rounded-xl bg-studio-accent/20 border border-studio-accent/50 hover:bg-studio-accent/35 text-white transition-colors">
+                Upload Na-foto
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleSpecialPhotoUpload(event, 'after')" />
+              </label>
+            </div>
+          </div>
+          <div id="ba-slider" class="ba-container">
+            <img id="ba-before-img" class="ba-image" alt="Voor" src="" />
+            <div id="ba-after-wrapper" class="ba-after-wrapper" style="clip-path: inset(0 0 0 50%);">
+              <img id="ba-after-img" class="ba-image" alt="Na" src="" />
+            </div>
+            <span class="absolute top-3 left-3 z-10 text-[11px] font-bold uppercase px-2.5 py-1 rounded-md bg-black/75 text-zinc-200 border border-white/15">Voor</span>
+            <span class="absolute top-3 right-3 z-10 text-[11px] font-bold uppercase px-2.5 py-1 rounded-md bg-studio-accent/90 text-white border border-purple-400/40">Na</span>
+            <div id="ba-handle" class="ba-handle" style="left: 50%;">
+              <div class="ba-handle-btn">&harr;</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5 -->
+        <div id="tab-sign" class="tab-panel hidden print-section space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div id="sig-card-intake" class="bg-[#09090d] border border-studio-border rounded-2xl p-4 space-y-2.5 print-section">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-studio-accentLight">Klant (Inname) *</h4>
+                <button type="button" onclick="clearSignature('intake')" class="text-[11px] font-semibold text-zinc-400 hover:text-red-400 no-print">Wissen</button>
+              </div>
+              <canvas id="sig-intake" class="sig-canvas"></canvas>
+              <p id="sig-intake-time" class="text-[11px] text-zinc-500 font-mono">Nog niet ondertekend</p>
+            </div>
+
+            <div id="sig-card-pickup" class="bg-[#09090d] border border-studio-border rounded-2xl p-4 space-y-2.5 print-section">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Klant (Oplevering)</h4>
+                <button type="button" onclick="clearSignature('pickup')" class="text-[11px] font-semibold text-zinc-400 hover:text-red-400 no-print">Wissen</button>
+              </div>
+              <canvas id="sig-pickup" class="sig-canvas"></canvas>
+              <p id="sig-pickup-time" class="text-[11px] text-zinc-500 font-mono">Nog niet ondertekend</p>
+            </div>
+
+            <div id="sig-card-detailer" class="bg-[#09090d] border border-studio-border rounded-2xl p-4 space-y-2.5 print-section">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-sky-400">Detailer (Studio) *</h4>
+                <button type="button" onclick="clearSignature('detailer')" class="text-[11px] font-semibold text-zinc-400 hover:text-red-400 no-print">Wissen</button>
+              </div>
+              <canvas id="sig-detailer" class="sig-canvas"></canvas>
+              <p id="sig-detailer-time" class="text-[11px] text-zinc-500 font-mono">Nog niet ondertekend</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- OVERRIDE & SUBMIT BAR -->
+        <div class="border-t border-studio-border pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+          <label id="override-box" class="hidden inline-flex items-center gap-2 text-xs text-amber-300 cursor-pointer">
+            <input id="f-override" type="checkbox" class="accent-purple-500" />
+            <span>Afwijking bevestigen: dossier toch voorlopig opslaan</span>
+          </label>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="btn-delete-dossier" onclick="deleteCurrentDossier()" class="hidden px-4 py-2.5 rounded-xl bg-red-600/20 hover:bg-red-600/35 border border-red-500/40 text-red-300 text-xs font-semibold transition-colors">
+              Verwijderen
+            </button>
+            <button type="button" onclick="closeDossierModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition-colors">
+              Annuleren
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-studio-accent hover:bg-studio-accentLight text-white text-xs font-bold transition-all">
+              Dossier Opslaan
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PWA MODAL -->
+  <div id="install-modal" onclick="if(event.target===this)closeInstallModal()" class="fixed inset-0 z-[105] hidden modal-backdrop flex items-center justify-center p-4 no-print">
+    <div class="bg-studio-card border border-studio-accent/50 rounded-2xl w-full max-w-lg p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Zet op beginscherm (PWA App)</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">Gebruik Glimlach CRM zonder browserbalk.</p>
+        </div>
+        <button type="button" onclick="closeInstallModal()" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 transition-colors">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs text-zinc-300">
+        <div class="bg-[#07070b] border border-studio-border rounded-xl p-3.5 space-y-1">
+          <p class="font-bold text-studio-accentLight">iPhone / iPad (Safari)</p>
+          <p>1. Open de live HTTPS-link in Safari.</p>
+          <p>2. Tik op het <strong class="text-white">Deel-icoon</strong>.</p>
+          <p>3. Kies <strong class="text-white">Zet op beginscherm</strong>.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button type="button" id="btn-native-install" onclick="triggerNativeInstall()" class="hidden px-4 py-2.5 rounded-xl bg-studio-accent hover:bg-studio-accentLight text-white text-xs font-bold transition-all">Direct installeren</button>
+        <button type="button" onclick="closeInstallModal()" class="ml-auto px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition-colors">Sluiten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox-modal" onclick="this.classList.add('hidden')" class="fixed inset-0 z-[110] hidden bg-black/90 backdrop-blur flex items-center justify-center p-4 cursor-zoom-out no-print">
+    <img id="lightbox-img" src="" alt="Inspectie foto" class="max-w-full max-h-[90vh] rounded-xl border border-studio-border shadow-2xl object-contain" />
+  </div>
+
+  <script>
+    const PRICELIST_2027 = [
+      { id: 'ext', title: 'Exterieurbehandelingen', type: 'cat', items: [
+        { id: 'ext_base', name: 'Exterieurreiniging', desc: 'Voorwas snow foam, handwas, velgen & banden, ruiten, drogen', prices: { A: 69, B: 79, C: 89 } },
+        { id: 'ext_plus', name: 'Uitgebreide exterieurreiniging', desc: 'Grondige velgen, deur-/dorpels, verkeersfilm, afwerking', prices: { A: 119, B: 139, C: 159 } },
+        { id: 'ext_prem', name: 'Premium lakverzorging', desc: 'Chemische decontaminatie, teer, kleien, sealant', prices: { A: 159, B: 179, C: 199 } }
+      ]},
+      { id: 'int', title: 'Interieurbehandelingen', type: 'cat', items: [
+        { id: 'int_base', name: 'Interieurreiniging', desc: 'Stofzuigen, dashboard & deuren, matten, ruiten binnenzijde', prices: { A: 89, B: 99, C: 109 } },
+        { id: 'int_plus', name: 'Uitgebreide interieurreiniging', desc: 'Alles basis + grondige reiniging, lederverzorging, kofferbak', prices: { A: 139, B: 159, C: 179 } },
+        { id: 'int_deep', name: 'Dieptereiniging interieur', desc: 'Extractie bekleding, vlekbehandeling, ozon (optioneel)', prices: { A: 189, B: 219, C: 249 } }
+      ]},
+      { id: 'pkg', title: 'Complete Pakketten', type: 'cat', items: [
+        { id: 'pkg_showroom', name: 'Showroom Klaar', desc: 'Exterieurreiniging, interieurreiniging, velgen/banden, ruiten', prices: { A: 199, B: 229, C: 249 } },
+        { id: 'pkg_ready', name: 'Glimlach Ready', desc: 'Uitgebreide ext & int, lakbescherming, grondige afwerking', prices: { A: 279, B: 319, C: 349 } },
+        { id: 'pkg_luxe', name: 'Luxe Totaalpakket', desc: 'Premium ext, dieptereiniging int, decontaminatie, bescherming', prices: { A: 379, B: 429, C: 479 } }
+      ]},
+      { id: 'pol', title: 'Polijsten en Lakcorrectie', type: 'cat', items: [
+        { id: 'pol_1', name: 'Eenstaps polijsten', desc: 'Verwijdert lichte swirls en geeft diepe glans', prices: { A: 249, B: 299, C: 329 } },
+        { id: 'pol_2', name: 'Tweestaps polijsten', desc: 'Diepere lakcorrectie en hoogglans finish', prices: { A: 399, B: 459, C: 519 } },
+        { id: 'pol_multi', name: 'Meertraps lakcorrectie', desc: 'Maximale correctie en glans', prices: { A: 549, B: 629, C: 699 } }
+      ]},
+      { id: 'cer', title: 'Keramische Lakbescherming', type: 'cat', items: [
+        { id: 'cer_2', name: 'Keramische bescherming 2 jaar', desc: 'Langdurige glans en bescherming', prices: { A: 599, B: 699, C: 799 } },
+        { id: 'cer_3', name: 'Keramische bescherming 3 jaar', desc: 'Uitgebreide keramische coating', prices: { A: 749, B: 849, C: 949 } },
+        { id: 'cer_5', name: 'Keramische bescherming 5 jaar', desc: 'Maximale duurzaamheid en beading', prices: { A: 949, B: 1099, C: 1249 } }
+      ]},
+      { id: 'add', title: 'Aanvullende Behandelingen', type: 'fixed', items: [
+        { id: 'add_engine', name: 'Motorruimte reinigen', price: 59, prefix: '' },
+        { id: 'add_headlights', name: 'Koplampen polijsten', price: 89, prefix: '' },
+        { id: 'add_leather', name: 'Leder reinigen en verzorgen', price: 59, prefix: '' },
+        { id: 'add_fabric', name: 'Stoffen stoelen dieptereinigen', price: 79, prefix: '' },
+        { id: 'add_ozone', name: 'Ozonbehandeling', price: 59, prefix: '' },
+        { id: 'add_glass', name: 'Voorruit glascoating', price: 69, prefix: '' },
+        { id: 'add_wheels', name: 'Velgen keramisch beschermen', price: 199, prefix: '' },
+        { id: 'add_interior_imp', name: 'Interieur impregneren', price: 129, prefix: '' },
+        { id: 'add_cabrio', name: 'Cabriodak reinigen en impregneren', price: 149, prefix: 'Vanaf ' },
+        { id: 'add_extra_coat', name: 'Extra lakbescherming', price: 39, prefix: '' }
+      ]}
+    ];
+
+    const EXT_SLOTS = [
+      { key: 'front', label: 'Voorzijde' },
+      { key: 'rear', label: 'Achterzijde' },
+      { key: 'left', label: 'Linkerzijde' },
+      { key: 'right', label: 'Rechterzijde' }
+    ];
+    const INT_SLOTS = [
+      { key: 'cockpit', label: 'Cockpit / Dashboard' },
+      { key: 'frontSeats', label: 'Voorstoelen' },
+      { key: 'rearSeats', label: 'Achterbank' },
+      { key: 'trunk', label: 'Kofferbak / Vloermatten' }
+    ];
+
+    const STORAGE_KEY = 'glimlach_detailing_crm_2027_v1';
+
+    function todayISO(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().slice(0, 16);
+    }
+
+    function placeholderSvg(title, sub, bg = '#15151e', accent = '#9d6bff') {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="${bg}"/><circle cx="400" cy="250" r="190" fill="${accent}" fill-opacity="0.1"/><text x="400" y="235" font-family="Inter,sans-serif" font-size="34" font-weight="800" fill="#fff" text-anchor="middle">${title}</text><text x="400" y="275" font-family="Inter,sans-serif" font-size="18" fill="#a1a1aa" text-anchor="middle">${sub}</text></svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+    }
+
+    const SAMPLE_DOSSIERS = [{
+      id: 'GD-001', status: 'In behandeling', name: 'Lars van der Berg', phone: '06 48291034', email: 'lars@voorbeeld.nl',
+      dateIn: todayISO(0), dateOut: todayISO(1), plate: 'K-482-NP', make: 'AUDI', model: 'A1 Sportback', color: 'BLAUW',
+      fuelType: 'Benzine', year: '2021', car: 'AUDI A1 Sportback', vehicleClass: 'A', mileage: '42350', keys: '2',
+      fuel: '65', valuables: 'Ja', damageNotes: 'Lichte swirls op motorkap.', selectedServices: ['pkg_ready'], discount: 0,
+      price: 279, workLog: 'Glimlach Ready pakket gestart.',
+      photos: {
+        ext: { front: '', rear: '', left: '', right: '' },
+        int: { cockpit: '', frontSeats: '', rearSeats: '', trunk: '' },
+        odometer: '',
+        before: placeholderSvg('VOOR • AUDI A1', 'Waskrasjes', '#1f1d24', '#9ca3af'),
+        after: placeholderSvg('NA • AUDI A1', 'Glimlach Ready', '#1d1035', '#9d6bff')
+      },
+      signatures: { intake: { data: '', time: '' }, pickup: { data: '', time: '' }, detailer: { data: '', time: '' } }
+    }];
+
+    let dossiers = [];
+    let currentClassFilter = 'Alle';
+    let editingId = null;
+    let workingPhotos = null;
+    let workingSigs = null;
+    let workingServices = new Set();
+    let activeTabId = 'tab-info';
+    let showRedHighlights = false;
+    let deferredInstallPrompt = null;
+
+    function loadDossiers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) { dossiers = JSON.parse(raw); return; }
+      } catch (e) {}
+      dossiers = JSON.parse(JSON.stringify(SAMPLE_DOSSIERS));
+    }
+
+    function persistDossiers() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dossiers)); }
+      catch (e) { showToast('Opslag bijna vol — exporteer een JSON back-up!'); }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      requestAnimationFrame(() => el.classList.remove('translate-y-4', 'opacity-0'));
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => {
+        el.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => el.classList.add('hidden'), 300);
+      }, 2800);
+    }
+
+    function plateBadge(plate) {
+      return `<div class="nl-plate"><div class="nl-plate-eu">NL</div><div class="nl-plate-text">${(plate || 'ONBEKEND').toUpperCase()}</div></div>`;
+    }
+
+    function statusClass(status) {
+      switch (status) {
+        case 'Klaar': return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+        case 'In behandeling': return 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+        case 'Inname compleet': return 'bg-sky-500/15 text-sky-400 border-sky-500/30';
+        case 'Afgeleverd': return 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30';
+        default: return 'bg-studio-accent/15 text-studio-accentLight border-studio-accent/30';
+      }
+    }
+
+    function countPhotos(p) {
+      if (!p) return 0;
+      let c = 0;
+      if (p.ext) Object.values(p.ext).forEach(v => { if (v) c++; });
+      if (p.int) Object.values(p.int).forEach(v => { if (v) c++; });
+      if (p.odometer) c++;
+      return c;
+    }
+
+    function nextId() {
+      let max = 0;
+      dossiers.forEach(d => {
+        const m = String(d.id).match(/(\d+)/);
+        if (m) max = Math.max(max, parseInt(m[1], 10));
+      });
+      return 'GD-' + String(max + 1).padStart(3, '0');
+    }
+
+    function formatPlateInput(input) {
+      const clean = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      input.value = clean.replace(/(.{2,3})(?=.{2,3})/g, '$1-').slice(0, 10);
+    }
+
+    function suggestCategory(make, model) {
+      const s = `${make} ${model}`.toUpperCase();
+      if (/\b(RS|AMG|M3|M4|M5|M8|PORSCHE|911|GT3|GT4|FERRARI|LAMBORGHINI|CORVETTE|SUPRA|GTR)\b/.test(s)) {
+        return { cat: 'C', reason: 'Sportieve / exclusieve auto gedetecteerd' };
+      }
+      if (/\b(Q5|Q7|Q8|X5|X6|X7|GLE|GLS|XC90|DEFENDER|RANGE ROVER|CAYENNE|URUS|KODIAQ|TIGUAN ALLSPACE|RAV4|CR-V)\b/.test(s)) {
+        return { cat: 'B', reason: 'SUV / grote auto gedetecteerd' };
+      }
+      return { cat: 'A', reason: 'Compacte hatchback / personenauto' };
+    }
+
+    async function lookupRDW() {
+      const rawPlate = document.getElementById('f-plate').value.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+      const statusEl = document.getElementById('rdw-status');
+      if (rawPlate.length < 4) { statusEl.textContent = 'Vul een geldig kenteken in.'; return; }
+      statusEl.textContent = 'RDW raadplegen...';
+      try {
+        const [vehRes, fuelRes] = await Promise.all([
+          fetch(`https://opendata.rdw.nl/resource/m9d7-ebf2.json?kenteken=${rawPlate}`),
+          fetch(`https://opendata.rdw.nl/resource/8ys7-d773.json?kenteken=${rawPlate}`)
+        ]);
+        const vehData = await vehRes.json();
+        if (!Array.isArray(vehData) || vehData.length === 0) {
+          statusEl.textContent = 'Geen RDW-data gevonden — vul handmatig in.';
+          return;
+        }
+        const v = vehData[0];
+        const fuelData = await fuelRes.json().catch(() => []);
+        const brandstof = (Array.isArray(fuelData) && fuelData[0]?.brandstof_omschrijving) || '';
+        const merk = (v.merk || '').trim();
+        const model = (v.handelsbenaming || '').trim();
+        const kleur = (v.eerste_kleur || '').trim();
+        const jaar = (v.datum_eerste_toelating || '').slice(0, 4);
+
+        if (merk) document.getElementById('f-make').value = merk;
+        if (model) document.getElementById('f-model').value = model;
+        if (kleur) document.getElementById('f-color').value = kleur;
+        if (brandstof) document.getElementById('f-fuel-type').value = brandstof;
+        if (jaar) document.getElementById('f-year').value = jaar;
+
+        const hint = suggestCategory(merk, model);
+        document.getElementById('f-class').value = hint.cat;
+        document.getElementById('rdw-cat-hint').textContent = `RDW-suggestie: Cat. ${hint.cat} (${hint.reason})`;
+        updateCarSummary();
+        recalculatePrices();
+        runCompletionGuard();
+        statusEl.textContent = 'RDW gegevens ingevuld!';
+        showToast(`RDW opgehaald: ${merk} ${model}`);
+      } catch (err) {
+        statusEl.textContent = 'RDW offline/fout — vul handmatig in.';
+        showToast('RDW niet bereikbaar. Vul merk en model handmatig in.');
+      }
+    }
+
+    function updateCarSummary() {
+      const make = document.getElementById('f-make').value.trim();
+      const model = document.getElementById('f-model').value.trim();
+      document.getElementById('f-car').value = `${make} ${model}`.trim();
+    }
+
+    function setModalCategory(cat) {
+      document.getElementById('f-class').value = cat;
+      recalculatePrices();
+      runCompletionGuard();
+    }
+
+    function renderPricelistMatrix() {
+      const cat = document.getElementById('f-class').value || 'A';
+      const container = document.getElementById('pricelist-matrix');
+      container.innerHTML = PRICELIST_2027.map(section => `
+        <div class="bg-[#09090d] border border-studio-border rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-studio-accentLight">${section.title}</h4>
+            <span class="text-[10px] text-zinc-500">${section.type === 'cat' ? 'Cat. ' + cat + ' tarief' : 'Vast tarief'}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${section.items.map(item => {
+              const checked = workingServices.has(item.id);
+              const priceVal = section.type === 'cat' ? item.prices[cat] : item.price;
+              const labelPrice = section.type === 'cat' ? `€${priceVal}` : `${item.prefix || ''}€${priceVal}`;
+              return `
+                <label class="flex items-start justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-all ${checked ? 'bg-studio-accent/15 border-studio-accentLight' : 'bg-studio-card border-studio-border hover:border-studio-accent/40'}">
+                  <div class="flex items-start gap-2.5 min-w-0">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleService('${item.id}')" class="mt-0.5 accent-purple-500 shrink-0" />
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-white leading-snug">${item.name}</p>
+                      ${item.desc ? `<p class="text-[11px] text-zinc-400 leading-tight mt-0.5">${item.desc}</p>` : ''}
+                    </div>
+                  </div>
+                  <span class="font-mono text-xs font-bold text-studio-accentLight shrink-0">${labelPrice}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleService(id) {
+      if (workingServices.has(id)) workingServices.delete(id);
+      else workingServices.add(id);
+      renderPricelistMatrix();
+      recalculatePrices();
+      runCompletionGuard();
+    }
+
+    function recalculatePrices() {
+      const cat = document.getElementById('f-class').value || 'A';
+      document.getElementById('calc-cat-badge').textContent = 'Categorie ' + cat;
+      document.querySelectorAll('.cat-switch-btn').forEach(btn => {
+        const active = btn.dataset.catBtn === cat;
+        btn.className = active
+          ? 'cat-switch-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-studio-accent text-white border border-studio-accent transition-all'
+          : 'cat-switch-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-studio-card text-zinc-300 border border-studio-border hover:border-studio-accent/50 transition-all';
+      });
+
+      const allItems = [];
+      PRICELIST_2027.forEach(sec => {
+        sec.items.forEach(it => {
+          if (workingServices.has(it.id)) {
+            const p = sec.type === 'cat' ? it.prices[cat] : it.price;
+            allItems.push({ name: it.name, price: p, prefix: it.prefix || '' });
+          }
+        });
+      });
+
+      const itemsEl = document.getElementById('calc-items');
+      itemsEl.innerHTML = allItems.length === 0
+        ? '<p class="text-zinc-500 italic">Nog geen pakket of behandeling geselecteerd.</p>'
+        : allItems.map(i => `<div class="flex items-center justify-between gap-2"><span class="truncate">${i.name}</span><span class="font-mono font-semibold text-white shrink-0">${i.prefix}€${i.price}</span></div>`).join('');
+
+      const subtotal = allItems.reduce((sum, i) => sum + Number(i.price || 0), 0);
+      const discount = Number(document.getElementById('f-discount').value || 0);
+      const total = Math.max(0, subtotal - discount);
+      const vat = total - (total / 1.21);
+
+      document.getElementById('calc-subtotal').textContent = '€' + subtotal.toLocaleString('nl-NL');
+      document.getElementById('calc-vat').textContent = '€' + vat.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('calc-total').textContent = '€' + total.toLocaleString('nl-NL');
+      document.getElementById('f-price').value = total;
+      renderPricelistMatrix();
+    }
+
+    function runCompletionGuard(forceRed = false) {
+      if (forceRed) showRedHighlights = true;
+      if (!workingPhotos || !workingSigs) return { missing: [], total: 13, done: 0 };
+
+      const missingExt = EXT_SLOTS.filter(s => !workingPhotos.ext[s.key]).map(s => s.key);
+      const missingInt = INT_SLOTS.filter(s => !workingPhotos.int[s.key]).map(s => s.key);
+      const missingOdo = !workingPhotos.odometer;
+
+      const checks = [
+        { label: 'Klantnaam', ok: !!document.getElementById('f-name').value.trim(), tab: 'tab-info', el: 'f-name' },
+        { label: 'Telefoon', ok: !!document.getElementById('f-phone').value.trim(), tab: 'tab-info', el: 'f-phone' },
+        { label: 'Kenteken', ok: !!document.getElementById('f-plate').value.trim(), tab: 'tab-info', el: 'f-plate' },
+        { label: 'Merk', ok: !!document.getElementById('f-make').value.trim(), tab: 'tab-info', el: 'f-make' },
+        { label: 'Categorie', ok: !!document.getElementById('f-class').value, tab: 'tab-info', el: 'f-class' },
+        { label: 'Datum in', ok: !!document.getElementById('f-date-in').value, tab: 'tab-info', el: 'f-date-in' },
+        { label: 'KM-stand', ok: !!document.getElementById('f-mileage-top').value.trim(), tab: 'tab-info', el: 'f-mileage-top' },
+        { label: "4 Exterieur foto's", ok: missingExt.length === 0, tab: 'tab-photos' },
+        { label: "4 Interieur foto's", ok: missingInt.length === 0, tab: 'tab-photos' },
+        { label: 'KM-teller foto', ok: !missingOdo, tab: 'tab-photos' },
+        { label: 'Pakket/behandeling', ok: workingServices.size > 0, tab: 'tab-pricing' },
+        { label: 'Handtekening Klant Inname', ok: !!workingSigs.intake?.data, tab: 'tab-sign' },
+        { label: 'Handtekening Detailer', ok: !!workingSigs.detailer?.data, tab: 'tab-sign' }
+      ];
+
+      const missing = checks.filter(c => !c.ok);
+      const missingTabs = new Set(missing.map(m => m.tab));
+
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('tab-missing', showRedHighlights && missingTabs.has(btn.dataset.tab)));
+      checks.forEach(c => {
+        if (c.el) {
+          const el = document.getElementById(c.el);
+          if (el) el.classList.toggle('field-missing', showRedHighlights && !c.ok);
+        }
+      });
+      document.querySelectorAll('[data-photo-slot]').forEach(slot => {
+        const group = slot.dataset.photoGroup;
+        const key = slot.dataset.photoSlot;
+        const isMissing = (group === 'ext' && missingExt.includes(key)) || (group === 'int' && missingInt.includes(key)) || (group === 'odometer' && missingOdo);
+        slot.classList.toggle('slot-missing', showRedHighlights && isMissing);
+      });
+      document.getElementById('pricing-summary-card')?.classList.toggle('field-missing', showRedHighlights && workingServices.size === 0);
+      document.getElementById('sig-card-intake')?.classList.toggle('sig-missing', showRedHighlights && !workingSigs.intake?.data);
+      document.getElementById('sig-card-detailer')?.classList.toggle('sig-missing', showRedHighlights && !workingSigs.detailer?.data);
+      document.getElementById('override-box')?.classList.toggle('hidden', !(showRedHighlights && missing.length > 0));
+
+      return { missing, total: checks.length, done: checks.length - missing.length };
+    }
+
+    function compressImage(file, maxWidth = 960, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const ratio = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * ratio);
+            canvas.height = Math.round(img.height * ratio);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function syncMileage(val) {
+      document.getElementById('f-mileage-top').value = val;
+      document.getElementById('f-mileage-photo').value = val;
+    }
+
+    async function uploadSlotPhoto(event, group, key) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const compressed = await compressImage(file, 960, 0.72);
+      if (group === 'ext') workingPhotos.ext[key] = compressed;
+      else if (group === 'int') workingPhotos.int[key] = compressed;
+      else workingPhotos.odometer = compressed;
+      renderPhotoSlots();
+      showToast('Foto opgeslagen.');
+    }
+
+    function removePhoto(group, key) {
+      if (group === 'ext') workingPhotos.ext[key] = '';
+      else if (group === 'int') workingPhotos.int[key] = '';
+      else workingPhotos.odometer = '';
+      renderPhotoSlots();
+      showToast('Foto verwijderd.');
+    }
+
+    function buildPhotoSlotHtml(group, key, label, dataUrl) {
+      if (dataUrl) {
+        return `
+          <div data-photo-group="${group}" data-photo-slot="${key}" class="bg-[#09090d] border border-studio-accentLight/60 rounded-xl overflow-hidden flex flex-col">
+            <div class="relative aspect-[4/3] bg-black">
+              <img src="${dataUrl}" onclick="openLightbox('${dataUrl}')" alt="${label}" class="w-full h-full object-cover cursor-zoom-in" />
+              <button type="button" onclick="removePhoto('${group}','${key}')" class="absolute top-1.5 right-1.5 w-7 h-7 rounded-lg bg-black/75 hover:bg-red-600 text-white flex items-center justify-center text-xs no-print">&times;</button>
+            </div>
+            <div class="px-2.5 py-1.5 flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-zinc-200 truncate">${label}</span>
+              <label class="text-studio-accentLight font-semibold cursor-pointer no-print">Vervang
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadSlotPhoto(event,'${group}','${key}')" />
+              </label>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <label data-photo-group="${group}" data-photo-slot="${key}" class="bg-[#09090d] border border-dashed border-studio-border hover:border-studio-accentLight rounded-xl aspect-[4/3] flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-colors p-3 text-center">
+          <span class="text-xs font-semibold text-zinc-200">${label}</span>
+          <span class="text-[10px] text-zinc-500">Tik om te uploaden</span>
+          <input type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadSlotPhoto(event,'${group}','${key}')" />
+        </label>
+      `;
+    }
+
+    function renderPhotoSlots() {
+      document.getElementById('grid-ext-photos').innerHTML = EXT_SLOTS.map(s => buildPhotoSlotHtml('ext', s.key, s.label, workingPhotos.ext[s.key])).join('');
+      document.getElementById('grid-int-photos').innerHTML = INT_SLOTS.map(s => buildPhotoSlotHtml('int', s.key, s.label, workingPhotos.int[s.key])).join('');
+      document.getElementById('slot-odometer-container').innerHTML = buildPhotoSlotHtml('odometer', 'odometer', 'Foto Kilometerstand / Teller', workingPhotos.odometer);
+      document.getElementById('ba-before-img').src = workingPhotos.before || placeholderSvg('VOOR', 'Nog geen voor-foto', '#15151e', '#71717a');
+      document.getElementById('ba-after-img').src = workingPhotos.after || placeholderSvg('NA', 'Nog geen na-foto', '#1b1033', '#9d6bff');
+      runCompletionGuard();
+    }
+
+    async function handleSpecialPhotoUpload(event, type) {
+      const file = event.target.files[0];
+      if (!file) return;
+      workingPhotos[type] = await compressImage(file, 1080, 0.75);
+      renderPhotoSlots();
+      showToast((type === 'before' ? 'Voor-foto' : 'Na-foto') + ' bijgewerkt.');
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+    }
+
+    const sigKeys = ['intake', 'pickup', 'detailer'];
+    const sigPads = {};
+
+    function initSignaturePads() {
+      sigKeys.forEach(key => {
+        const canvas = document.getElementById('sig-' + key);
+        const ctx = canvas.getContext('2d');
+        let drawing = false;
+        function getPos(e) {
+          const rect = canvas.getBoundingClientRect();
+          const pt = e.touches ? e.touches[0] : e;
+          return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+        }
+        function start(e) {
+          drawing = true;
+          const pos = getPos(e);
+          ctx.beginPath(); ctx.moveTo(pos.x, pos.y);
+          ctx.strokeStyle = '#f4f4f6'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        }
+        function move(e) {
+          if (!drawing) return;
+          e.preventDefault();
+          const pos = getPos(e);
+          ctx.lineTo(pos.x, pos.y); ctx.stroke();
+        }
+        function end() {
+          if (!drawing) return;
+          drawing = false;
+          const now = new Date().toLocaleString('nl-NL');
+          workingSigs[key] = { data: canvas.toDataURL('image/png'), time: now };
+          canvas.classList.add('signed');
+          document.getElementById('sig-' + key + '-time').textContent = 'Getekend: ' + now;
+          runCompletionGuard();
+        }
+        canvas.addEventListener('mousedown', start);
+        window.addEventListener('mouseup', end);
+        canvas.addEventListener('mousemove', move);
+        canvas.addEventListener('touchstart', start, { passive: false });
+        window.addEventListener('touchend', end);
+        canvas.addEventListener('touchmove', move, { passive: false });
+        sigPads[key] = { canvas, ctx };
+      });
+    }
+
+    function resizeAllCanvases() {
+      sigKeys.forEach(key => {
+        const { canvas, ctx } = sigPads[key];
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const saved = workingSigs && workingSigs[key];
+        if (saved && saved.data) {
+          const img = new Image();
+          img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+          img.src = saved.data;
+          canvas.classList.add('signed');
+          document.getElementById('sig-' + key + '-time').textContent = 'Getekend: ' + (saved.time || 'ja');
+        } else {
+          canvas.classList.remove('signed');
+          document.getElementById('sig-' + key + '-time').textContent = 'Nog niet ondertekend';
+        }
+      });
+    }
+
+    function clearSignature(key) {
+      const { canvas, ctx } = sigPads[key];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      workingSigs[key] = { data: '', time: '' };
+      canvas.classList.remove('signed');
+      document.getElementById('sig-' + key + '-time').textContent = 'Nog niet ondertekend';
+      runCompletionGuard();
+    }
+
+    function switchTab(tabId) {
+      activeTabId = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-studio-accent text-white transition-all'
+          : 'tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#09090d] text-zinc-300 border border-studio-border hover:border-studio-accent/50 transition-all';
+      });
+      if (tabId === 'tab-sign') requestAnimationFrame(() => resizeAllCanvases());
+      if (tabId === 'tab-pricing') recalculatePrices();
+      runCompletionGuard();
+    }
+
+    function openNewIntake() {
+      editingId = null;
+      showRedHighlights = false;
+      const newId = nextId();
+      document.getElementById('modal-id-badge').textContent = newId;
+      document.getElementById('print-id').textContent = newId;
+      document.getElementById('modal-title').textContent = 'Nieuwe Inname / Voertuigdossier';
+      document.getElementById('btn-delete-dossier').classList.add('hidden');
+      document.getElementById('f-override').checked = false;
+      document.getElementById('rdw-status').textContent = 'Klaar';
+      document.getElementById('rdw-cat-hint').textContent = '';
+
+      document.getElementById('f-id').value = newId;
+      document.getElementById('f-status').value = 'Ingepland';
+      document.getElementById('f-name').value = '';
+      document.getElementById('f-phone').value = '';
+      document.getElementById('f-email').value = '';
+      document.getElementById('f-date-in').value = todayISO(0);
+      document.getElementById('f-date-out').value = todayISO(1);
+      document.getElementById('f-plate').value = '';
+      document.getElementById('f-make').value = '';
+      document.getElementById('f-model').value = '';
+      document.getElementById('f-color').value = '';
+      document.getElementById('f-fuel-type').value = '';
+      document.getElementById('f-year').value = '';
+      document.getElementById('f-class').value = 'A';
+      syncMileage('');
+      document.getElementById('f-keys').value = '1';
+      document.getElementById('f-fuel').value = '50';
+      document.getElementById('fuel-label').textContent = '50%';
+      document.getElementById('f-valuables').value = 'Ja';
+      document.getElementById('f-damage-notes').value = '';
+      document.getElementById('f-work-log').value = '';
+      document.getElementById('f-discount').value = 0;
+
+      workingServices = new Set();
+      workingPhotos = { ext: { front: '', rear: '', left: '', right: '' }, int: { cockpit: '', frontSeats: '', rearSeats: '', trunk: '' }, odometer: '', before: '', after: '' };
+      workingSigs = { intake: { data: '', time: '' }, pickup: { data: '', time: '' }, detailer: { data: '', time: '' } };
+
+      renderPhotoSlots();
+      recalculatePrices();
+      switchTab('tab-info');
+      document.getElementById('dossier-modal').classList.remove('hidden');
+    }
+
+    function openDossier(id) {
+      const d = dossiers.find(x => x.id === id);
+      if (!d) return;
+      editingId = id;
+      showRedHighlights = false;
+
+      document.getElementById('modal-id-badge').textContent = d.id;
+      document.getElementById('print-id').textContent = d.id;
+      document.getElementById('modal-title').textContent = `${d.name} — ${d.car || d.plate}`;
+      document.getElementById('btn-delete-dossier').classList.remove('hidden');
+      document.getElementById('f-override').checked = false;
+
+      document.getElementById('f-id').value = d.id;
+      document.getElementById('f-status').value = d.status || 'Ingepland';
+      document.getElementById('f-name').value = d.name || '';
+      document.getElementById('f-phone').value = d.phone || '';
+      document.getElementById('f-email').value = d.email || '';
+      document.getElementById('f-date-in').value = d.dateIn || todayISO(0);
+      document.getElementById('f-date-out').value = d.dateOut || todayISO(1);
+      document.getElementById('f-plate').value = d.plate || '';
+      document.getElementById('f-make').value = d.make || '';
+      document.getElementById('f-model').value = d.model || d.car || '';
+      document.getElementById('f-color').value = d.color || '';
+      document.getElementById('f-fuel-type').value = d.fuelType || '';
+      document.getElementById('f-year').value = d.year || '';
+      document.getElementById('f-class').value = d.vehicleClass || 'A';
+      syncMileage(d.mileage || '');
+      document.getElementById('f-keys').value = d.keys || '1';
+      document.getElementById('f-fuel').value = d.fuel || '50';
+      document.getElementById('fuel-label').textContent = (d.fuel || '50') + '%';
+      document.getElementById('f-valuables').value = d.valuables || 'Ja';
+      document.getElementById('f-damage-notes').value = d.damageNotes || '';
+      document.getElementById('f-work-log').value = d.workLog || '';
+      document.getElementById('f-discount').value = d.discount || 0;
+
+      workingServices = new Set(d.selectedServices || []);
+      workingPhotos = JSON.parse(JSON.stringify(d.photos || { ext: { front: '', rear: '', left: '', right: '' }, int: { cockpit: '', frontSeats: '', rearSeats: '', trunk: '' }, odometer: '', before: '', after: '' }));
+      workingSigs = JSON.parse(JSON.stringify(d.signatures || { intake: { data: '', time: '' }, pickup: { data: '', time: '' }, detailer: { data: '', time: '' } }));
+
+      updateCarSummary();
+      renderPhotoSlots();
+      recalculatePrices();
+      switchTab('tab-info');
+      document.getElementById('dossier-modal').classList.remove('hidden');
+    }
+
+    function closeDossierModal() {
+      document.getElementById('dossier-modal').classList.add('hidden');
+    }
+
+    function saveDossier(e) {
+      e.preventDefault();
+      updateCarSummary();
+      const status = document.getElementById('f-status').value;
+      const guard = runCompletionGuard(true);
+      const override = document.getElementById('f-override').checked;
+
+      if (guard.missing.length > 0) {
+        const names = guard.missing.slice(0, 4).map(m => m.label).join(', ');
+        const extra = guard.missing.length > 4 ? ` (+${guard.missing.length - 4})` : '';
+        if (status === 'Klaar' || status === 'Afgeleverd') {
+          showToast(`Kan "${status}" niet opslaan — ontbreekt: ${names}${extra}`);
+          switchTab(guard.missing[0].tab);
+          return;
+        }
+        if (!override) {
+          showToast(`Ontbreekt: ${names}${extra}. Vink afwijking aan om voorlopig op te slaan.`);
+          switchTab(guard.missing[0].tab);
+          return;
+        }
+      }
+
+      const record = {
+        id: document.getElementById('f-id').value, status,
+        name: document.getElementById('f-name').value.trim(),
+        phone: document.getElementById('f-phone').value.trim(),
+        email: document.getElementById('f-email').value.trim(),
+        dateIn: document.getElementById('f-date-in').value,
+        dateOut: document.getElementById('f-date-out').value,
+        plate: document.getElementById('f-plate').value.trim().toUpperCase(),
+        make: document.getElementById('f-make').value.trim(),
+        model: document.getElementById('f-model').value.trim(),
+        color: document.getElementById('f-color').value.trim(),
+        fuelType: document.getElementById('f-fuel-type').value.trim(),
+        year: document.getElementById('f-year').value.trim(),
+        car: document.getElementById('f-car').value.trim(),
+        vehicleClass: document.getElementById('f-class').value,
+        mileage: document.getElementById('f-mileage-top').value,
+        keys: document.getElementById('f-keys').value,
+        fuel: document.getElementById('f-fuel').value,
+        valuables: document.getElementById('f-valuables').value,
+        damageNotes: document.getElementById('f-damage-notes').value.trim(),
+        selectedServices: Array.from(workingServices),
+        discount: Number(document.getElementById('f-discount').value || 0),
+        price: Number(document.getElementById('f-price').value || 0),
+        workLog: document.getElementById('f-work-log').value.trim(),
+        photos: workingPhotos, signatures: workingSigs
+      };
+
+      if (editingId) {
+        const idx = dossiers.findIndex(x => x.id === editingId);
+        if (idx !== -1) dossiers[idx] = record;
+      } else {
+        dossiers.unshift(record);
+      }
+
+      persistDossiers();
+      closeDossierModal();
+      renderGrid();
+      showToast('Dossier ' + record.id + ' opgeslagen!');
+    }
+
+    function deleteCurrentDossier() {
+      if (!editingId) return;
+      dossiers = dossiers.filter(x => x.id !== editingId);
+      persistDossiers();
+      closeDossierModal();
+      renderGrid();
+      showToast('Dossier verwijderd.');
+    }
+
+    function copyDossierSummary() {
+      updateCarSummary();
+      const id = document.getElementById('f-id').value || '-';
+      const status = document.getElementById('f-status').value || '-';
+      const name = document.getElementById('f-name').value.trim() || '-';
+      const phone = document.getElementById('f-phone').value.trim() || '-';
+      const plate = (document.getElementById('f-plate').value || '-').toUpperCase();
+      const car = document.getElementById('f-car').value.trim() || '-';
+      const cat = document.getElementById('f-class').value || 'A';
+      const mileage = document.getElementById('f-mileage-top').value || '-';
+      const price = Number(document.getElementById('f-price').value || 0).toLocaleString('nl-NL');
+
+      const selectedNames = [];
+      PRICELIST_2027.forEach(sec => sec.items.forEach(it => { if (workingServices.has(it.id)) selectedNames.push(it.name); }));
+
+      const summary = [
+        `GLIMLACH DETAILING — ${id}`,
+        `Status: ${status}`,
+        `Klant: ${name} (${phone})`,
+        `Voertuig: ${car} [${plate}] — Cat. ${cat}`,
+        `KM-stand: ${mileage} km`,
+        `Pakket/behandelingen: ${selectedNames.length ? selectedNames.join(', ') : 'Geen'}`,
+        `Totaal: €${price}`
+      ].join('\n');
+
+      const temp = document.createElement('textarea');
+      temp.value = summary;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try { document.execCommand('copy'); showToast('Samenvatting gekopieerd!'); }
+      catch (e) { showToast('Kopiëren mislukt.'); }
+      document.body.removeChild(temp);
+    }
+
+    function openInstallModal() { document.getElementById('install-modal').classList.remove('hidden'); }
+    function closeInstallModal() { document.getElementById('install-modal').classList.add('hidden'); }
+
+    async function triggerNativeInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice.catch(() => null);
+      deferredInstallPrompt = null;
+      document.getElementById('btn-native-install').classList.add('hidden');
+      closeInstallModal();
+    }
+
+    function setupPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#07070b"/><circle cx="256" cy="148" r="30" fill="#8b5cf6"/><rect x="238" y="212" width="36" height="96" rx="18" fill="#f4f4f6"/><path d="M126 336c54 78 206 78 260 0" fill="none" stroke="#f4f4f6" stroke-width="34" stroke-linecap="round"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const appleIcon = document.getElementById('pwa-apple-icon');
+        if (appleIcon) appleIcon.href = iconUrl;
+        const manifest = {
+          name: 'Glimlach Detailing CRM', short_name: 'Glimlach CRM', start_url: './', display: 'standalone',
+          background_color: '#07070b', theme_color: '#07070b',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          const swCode = `const CACHE='glimlach-pwa-v1';self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./'])).catch(()=>{}));self.skipWaiting();});self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});`;
+          navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }))).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('btn-native-install')?.classList.remove('hidden');
+    });
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(dossiers, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `glimlach-detailing-2027-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON back-up gedownload.');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Ongeldig formaat');
+          dossiers = parsed;
+          persistDossiers();
+          renderGrid();
+          showToast(`${parsed.length} dossiers geïmporteerd.`);
+        } catch (err) { showToast('Kon JSON-bestand niet importeren.'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function updateKPIs() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      document.getElementById('kpi-total').textContent = dossiers.length;
+      document.getElementById('kpi-progress').textContent = dossiers.filter(d => d.status === 'In behandeling').length;
+      document.getElementById('kpi-ready').textContent = dossiers.filter(d => d.status === 'Klaar').length;
+      document.getElementById('kpi-today').textContent = dossiers.filter(d => (d.dateIn || '').startsWith(todayStr)).length;
+    }
+
+    function setClassFilter(val) {
+      currentClassFilter = val;
+      document.querySelectorAll('.class-pill').forEach(btn => {
+        const active = btn.dataset.class === val;
+        btn.className = active
+          ? 'class-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-studio-accent text-white border border-studio-accent transition-all'
+          : 'class-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#09090d] text-zinc-300 border border-studio-border hover:border-studio-accent/50 transition-all';
+      });
+      renderGrid();
+    }
+
+    function renderGrid() {
+      updateKPIs();
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const sf = document.getElementById('status-filter').value;
+      const grid = document.getElementById('dossiers-grid');
+      const empty = document.getElementById('empty-state');
+
+      const list = dossiers.filter(d => {
+        const matchClass = currentClassFilter === 'Alle' || d.vehicleClass === currentClassFilter;
+        const matchStatus = sf === 'Alle' || d.status === sf;
+        const matchQ = !q || d.id.toLowerCase().includes(q) || d.name.toLowerCase().includes(q) || d.phone.toLowerCase().includes(q) || d.plate.toLowerCase().includes(q) || (d.car || '').toLowerCase().includes(q);
+        return matchClass && matchStatus && matchQ;
+      });
+
+      document.getElementById('visible-count').textContent = list.length;
+      if (list.length === 0) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(d => {
+        const pCount = countPhotos(d.photos);
+        const dateLabel = d.dateIn ? d.dateIn.slice(0, 10).split('-').reverse().join('-') : '-';
+        return `
+          <article onclick="openDossier('${d.id}')" class="group bg-studio-card hover:bg-studio-cardHover border border-studio-border hover:border-studio-accentLight/60 rounded-2xl p-4 cursor-pointer transition-all flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-bold bg-studio-accent/20 text-studio-accentLight border border-studio-accent/40 px-2 py-0.5 rounded-lg">${d.id}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-zinc-300">Cat. ${d.vehicleClass}</span>
+              </div>
+              <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${statusClass(d.status)}">${d.status}</span>
+            </div>
+            <div>
+              <h3 class="font-bold text-white text-base group-hover:text-studio-accentLight transition-colors">${d.name}</h3>
+              <p class="text-xs text-zinc-400">${d.phone} &bull; ${dateLabel}</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 py-2 border-y border-studio-border/70">
+              ${plateBadge(d.plate)}
+              <div class="text-right min-w-0">
+                <p class="text-xs font-semibold text-zinc-200 truncate">${d.car || 'Voertuig'}</p>
+                <p class="text-[11px] font-mono text-studio-accentLight font-bold">€${Number(d.price || 0).toLocaleString('nl-NL')}</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-zinc-400"><strong class="text-zinc-200">${pCount}/9</strong> foto's</span>
+              <span class="text-studio-accentLight font-semibold">Open Dossier &rarr;</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    (function initBASlider() {
+      const container = document.getElementById('ba-slider');
+      let dragging = false;
+      function setPos(clientX) {
+        const rect = container.getBoundingClientRect();
+        const pct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+        document.getElementById('ba-after-wrapper').style.clipPath = `inset(0 0 0 ${pct}%)`;
+        document.getElementById('ba-handle').style.left = pct + '%';
+      }
+      container.addEventListener('mousedown', e => { dragging = true; setPos(e.clientX); });
+      window.addEventListener('mouseup', () => dragging = false);
+      window.addEventListener('mousemove', e => { if (dragging) setPos(e.clientX); });
+      container.addEventListener('touchstart', e => { dragging = true; setPos(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener('touchend', () => dragging = false);
+      window.addEventListener('touchmove', e => { if (dragging) setPos(e.touches[0].clientX); }, { passive: true });
+    })();
+
+    loadDossiers();
+    initSignaturePads();
+    setupPWA();
+    renderGrid();
+  </script>
+</body>
+</html>
