@@ -714,6 +714,75 @@
     ];
 
     const STORAGE_KEY = 'glimlach_detailing_crm_2027_v1';
+    const SUPABASE_URL = 'https://mjwdtxuostxbtqxcvtet.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_6WyH47pQCVnNQ1lWcSFfdQ_mgblJe1w';
+const SUPABASE_TABLE = 'dossiers';
+
+function supabaseHeaders() {
+  return {
+    'apikey': SUPABASE_KEY,
+    'Authorization': 'Bearer ' + SUPABASE_KEY,
+    'Content-Type': 'application/json'
+  };
+}
+
+function supabaseReady() {
+  return SUPABASE_URL.startsWith('https://') &&
+    SUPABASE_KEY &&
+    !SUPABASE_KEY.includes('JOUW_PUBLISHABLE_KEY_HIER');
+}
+
+async function syncFromSupabase() {
+  if (!supabaseReady()) return;
+  try {
+    const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=id,payload,updated_at&order=updated_at.desc`;
+    const res = await fetch(url, { headers: supabaseHeaders() });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return;
+    dossiers = rows.map(r => ({ ...r.payload, id: r.payload?.id || r.id }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(dossiers));
+    renderGrid();
+  } catch (e) {
+    showToast('Offline cache actief — Supabase sync tijdelijk niet bereikbaar.');
+  }
+}
+
+async function upsertDossierCloud(record) {
+  if (!supabaseReady()) return;
+  try {
+    const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=id`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        ...supabaseHeaders(),
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify([{
+        id: record.id,
+        updated_at: new Date().toISOString(),
+        payload: record
+      }])
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+  } catch (e) {
+    showToast('Lokaal opgeslagen; cloud-sync wordt opnieuw geprobeerd.');
+  }
+}
+
+async function deleteDossierCloud(id) {
+  if (!supabaseReady()) return;
+  try {
+    const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${encodeURIComponent(id)}`;
+    const res = await fetch(url, {
+      method: 'DELETE',
+      headers: supabaseHeaders()
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+  } catch (e) {
+    showToast('Kon dossier in Supabase niet verwijderen.');
+  }
+}
 
     function todayISO(offsetDays = 0) {
       const d = new Date();
@@ -1339,6 +1408,7 @@
       }
 
       persistDossiers();
+      upsertDossierCloud(record);
       closeDossierModal();
       renderGrid();
       showToast('Dossier ' + record.id + ' opgeslagen!');
@@ -1348,6 +1418,7 @@
       if (!editingId) return;
       dossiers = dossiers.filter(x => x.id !== editingId);
       persistDossiers();
+      deleteCurrentDossier
       closeDossierModal();
       renderGrid();
       showToast('Dossier verwijderd.');
@@ -1547,6 +1618,7 @@
     initSignaturePads();
     setupPWA();
     renderGrid();
+    syncFromSupabase();
   </script>
 </body>
 </html>
